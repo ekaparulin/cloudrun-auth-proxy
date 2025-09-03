@@ -13,7 +13,8 @@ func main() {
 	cfg := config.Load()
 	cache := &token.TokenCache{}
 
-	http.HandleFunc(cfg.ProxyPath, proxy.Handler(cfg.BackendURL, cfg.BackendPath, cfg.BackendToken, cache))
+	http.HandleFunc(cfg.ProxyPath, proxy.Handler(cfg.ProxyPath, cfg.BackendURL, cfg.BackendPath, cfg.BackendToken, cache))
+	http.HandleFunc(cfg.ProxyPath+"/", proxy.Handler(cfg.ProxyPath, cfg.BackendURL, cfg.BackendPath, cfg.BackendToken, cache))
 	http.Handle("/", http.FileServer(http.Dir(cfg.FileServeDir)))
 
 	log.Printf("Listening on :%s, proxying %s to %s%s", cfg.ListenPort, cfg.ProxyPath, cfg.BackendURL, cfg.BackendPath)

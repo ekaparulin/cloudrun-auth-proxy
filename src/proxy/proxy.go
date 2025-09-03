@@ -8,7 +8,7 @@ import (
 	"github.com/ekaparulin/cloudrun-auth-proxy/token"
 )
 
-func Handler(backendURL, backendPath string, backendToken *string, cache *token.TokenCache) http.HandlerFunc {
+func Handler(proxyPath, backendURL, backendPath string, backendToken *string, cache *token.TokenCache) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tok, err := cache.GetToken(backendURL, backendToken)
 		if err != nil {
@@ -16,7 +16,13 @@ func Handler(backendURL, backendPath string, backendToken *string, cache *token.
 			return
 		}
 
-		req, err := http.NewRequest(r.Method, strings.TrimRight(backendURL, "/")+backendPath, r.Body)
+		trimmed := strings.TrimPrefix(r.URL.Path, proxyPath)
+		target := strings.TrimRight(backendURL, "/") + backendPath + trimmed
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+
+		req, err := http.NewRequest(r.Method, target, r.Body)
 		if err != nil {
 			http.Error(w, "Failed to create request: "+err.Error(), 500)
 			return

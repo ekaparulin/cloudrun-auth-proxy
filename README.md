@@ -52,9 +52,9 @@
 ```
 docker build -t cloudrun-auth-proxy .
 docker run -e PROXY_PATH=/api \
-  -e BACKEND_URL=https://my-backend-url \
+  -e BACKEND_URL=http://192.168.1.75:9999 \
   -e FILE_SERVE_DIR=/app/frontend \
-  -p 8080:8080 cloudrun-auth-proxy
+  -p 8888:8080 cloudrun-auth-proxy
 ```
 
 The service will serve the frontend files and proxy requests under `BACKEND_PATH` to the backend, attaching a valid IAM token automatically.
